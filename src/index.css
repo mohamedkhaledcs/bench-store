@@ -1,0 +1,119 @@
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/noto-sans-arabic';
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Design tokens. Light is the store as he approved it; the dark set is the preview pass. */
+:root {
+  --paper: 247 243 236;
+  --tile: 238 231 220;
+  --card: 255 255 255;
+  --ink: 27 25 22;
+  --mute: 111 103 91;
+  --line: 226 217 202;
+  --accent: 180 71 31;
+  --ok: 47 107 69;
+}
+[data-theme='dark'] {
+  --paper: 24 22 18;
+  --tile: 33 30 25;
+  --card: 30 27 22;
+  --ink: 244 240 232;
+  --mute: 168 159 143;
+  --line: 52 47 39;
+  --accent: 224 115 63;
+  --ok: 111 191 139;
+}
+
+body { @apply bg-paper text-ink font-sans antialiased; }
+html[lang='ar'] body { font-family: 'Noto Sans Arabic Variable', 'Inter Variable', system-ui, sans-serif; }
+.btn { @apply inline-flex items-center justify-center rounded-full bg-ink px-6 py-3 text-sm font-semibold text-paper transition hover:bg-accent disabled:cursor-not-allowed disabled:bg-line disabled:text-mute; }
+.btn-ghost { @apply inline-flex items-center justify-center rounded-full border border-ink/20 px-6 py-3 text-sm font-semibold transition hover:border-ink; }
+.input { @apply w-full rounded-xl border border-line bg-card px-4 py-3 text-sm text-ink outline-none transition focus:border-accent; }
+.label { @apply mb-1.5 block text-xs font-semibold uppercase tracking-wide text-mute; }
+.skeleton { @apply animate-pulse rounded-xl bg-tile; }
+.clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.clamp-3 { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+/* phone cards get three lines for the name, wider cards keep two */
+@media (min-width: 640px) { .clamp-3 { -webkit-line-clamp: 2; } }
+
+:focus-visible { outline: 2px solid rgb(var(--accent)); outline-offset: 2px; border-radius: 4px; }
+/* A focused field shows one border, the accent one. The default line is replaced and the
+   separate outline is dropped, so the black border and the accent ring no longer double up.
+   Links and buttons keep the accent outline, so keyboard focus stays obvious. */
+input:focus-visible, select:focus-visible, textarea:focus-visible { outline: none; border-radius: 12px; }
+.input:focus, .input:focus-visible { border-color: rgb(var(--accent)); }
+.btn:focus-visible, .btn-ghost:focus-visible { outline: 2px solid rgb(var(--accent)); outline-offset: 3px; }
+
+/* Footer social icons: a small lift on hover, nothing louder. */
+.social svg { transition: transform .35s cubic-bezier(.22, .61, .36, 1); }
+.social:hover svg { transform: translateY(-3px) scale(1.08); }
+
+/* Product photos are baked onto the warm tile, so they stay light in dark mode. */
+[data-theme='dark'] .product-media { background-color: #EEE7DC; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+
+  /* Sections fade and rise once as they come into view. */
+  .reveal { opacity: 0; transform: translateY(18px); transition: opacity .7s cubic-bezier(.22, .61, .36, 1), transform .7s cubic-bezier(.22, .61, .36, 1); }
+  .reveal[data-in='true'] { opacity: 1; transform: none; }
+
+  /* Product cards lift a touch and the photo eases in. */
+  .card-lift { transition: transform .4s cubic-bezier(.22, .61, .36, 1); }
+  .card-lift:hover { transform: translateY(-3px); }
+  .card-lift .card-img { transition: transform .7s cubic-bezier(.22, .61, .36, 1); }
+  .card-lift:hover .card-img { transform: scale(1.035); }
+
+  .btn, .btn-ghost { transition: background-color .25s ease, color .25s ease, border-color .25s ease, transform .25s ease; }
+  .btn:hover:not(:disabled), .btn-ghost:hover { transform: translateY(-1px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1 !important; transform: none !important; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+
+
+/* Hero composition: product tiles on a soft accent glow. Static by default, drifts when motion is allowed. */
+.hero-stage { position: relative; }
+.hero-glow { position: absolute; inset: -12% 0 -8% 0; border-radius: 50%; background: radial-gradient(closest-side, rgb(var(--accent) / .22), rgb(var(--accent) / 0) 72%); filter: blur(8px); pointer-events: none; }
+.hero-card { position: relative; overflow: hidden; border-radius: 24px; background: #EEE7DC; box-shadow: 0 24px 48px -30px rgba(20,18,15,.5), 0 0 0 1px rgba(20,18,15,.05), 0 1px 0 rgba(255,255,255,.55) inset; transform: rotate(var(--tilt, 0deg)); }
+.hero-card img { display: block; height: 100%; width: 100%; object-fit: cover; }
+[data-theme='dark'] .hero-card { box-shadow: 0 26px 54px -26px rgba(0,0,0,.85), 0 0 0 1px rgba(255,255,255,.07); }
+
+/* Page transition: each route fades and rises once when it mounts. */
+.page-in { animation: pageIn .34s cubic-bezier(.22, .61, .36, 1) both; }
+@keyframes pageIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+/* Top nav: the label darkens and a hairline underline slides in. */
+.navlink { position: relative; }
+.navlink::after { content: ''; position: absolute; inset-inline-start: 0; bottom: -6px; height: 1.5px; width: 100%; background: currentColor; transform: scaleX(0); transform-origin: inline-start; transition: transform .3s cubic-bezier(.22, .61, .36, 1); }
+.navlink:hover::after, .navlink[aria-current='page']::after { transform: scaleX(1); }
+
+/* Category tiles lift a hair, like the product cards. */
+.tile-lift { transition: transform .35s cubic-bezier(.22, .61, .36, 1), background-color .25s ease, color .25s ease; }
+.tile-lift:hover { transform: translateY(-3px); }
+
+/* The big product photo eases in on hover; thumbnails already ring on focus. */
+.hero-img { transition: transform .6s cubic-bezier(.22, .61, .36, 1); }
+.product-media:hover .hero-img { transform: scale(1.02); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-float { animation: heroFloat 9s cubic-bezier(.45, 0, .55, 1) infinite alternate; }
+  @keyframes heroFloat {
+    from { transform: translate3d(0, 0, 0) rotate(var(--tilt, 0deg)); }
+    to { transform: translate3d(0, -10px, 0) rotate(var(--tilt, 0deg)); }
+  }
+}
+
+/* Save and compare on a product card. On a phone and a tablet there is no hover to
+   wait for, so they stay visible and tappable. On a wide screen they wait for the
+   hover, the way the rest of the card does, and they also show on keyboard focus. */
+.card-actions { opacity: 1; }
+@media (min-width: 1024px) {
+  .card-actions { opacity: 0; }
+  .group:hover .card-actions,
+  .group:focus-within .card-actions { opacity: 1; }
+}
